@@ -1,0 +1,5 @@
+# Hermes3D Office Token (generate with: openssl rand -hex 32)
+HERMES3D_OFFICE_TOKEN=<64-char-hex-token>
+
+# Other Hermes config
+# Copy from /root/.hermes/.env and sanitize secrets

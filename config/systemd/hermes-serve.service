@@ -1,0 +1,13 @@
+[Unit]
+Description=Hermes backend for Hermes3D
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+User=root
+ExecStart=/bin/sh -c 'HERMES_DASHBOARD_SESSION_TOKEN="$(grep "^HERMES3D_OFFICE_TOKEN=" /root/.hermes/.env | cut -d= -f2)" exec /usr/local/lib/hermes-agent/venv/bin/hermes serve --host 127.0.0.1 --port 9120 --skip-build'
+Restart=always
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target
