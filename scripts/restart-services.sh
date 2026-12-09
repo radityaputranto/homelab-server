@@ -1,7 +1,12 @@
 #!/bin/bash
 # Restart all services in correct order
+# Auto-detects apps in /opt/apps/
 
-echo "=== Restarting Services ==="
+set -e
+
+echo "=== Restarting Homelab Services ==="
+echo "Date: $(date)"
+echo ""
 
 # 1. Core services
 echo "1. Core services..."
@@ -49,5 +54,23 @@ docker compose -f /var/lib/casaos/apps/gallant_thiago/docker-compose.yml up -d -
 echo "9. Photo Review..."
 docker compose -f /home/raditya/photo-review-laravel-vue/docker-compose.prod.yml up -d --force-recreate
 
+# 10. Staging Apps in /opt/apps/
+echo "10. Staging apps..."
+if [ -d "/opt/apps" ]; then
+    for app_dir in /opt/apps/*/; do
+        [ -d "$app_dir" ] || continue
+        app_name=$(basename "$app_dir")
+        
+        # Skip template and non-app directories
+        [ "$app_name" = "template" ] && continue
+        [ -f "$app_dir/docker-compose.yml" ] || continue
+        
+        echo "   Starting $app_name..."
+        (cd "$app_dir" && docker compose up -d --force-recreate)
+        sleep 2
+    done
+fi
+
+echo ""
 echo "=== All services restarted ==="
-docker ps --format "table {{.Names}}\t{{.Status}}"
+docker ps --format "table {{.Names}}\t{{.Status}}\t{{.Ports}}"
